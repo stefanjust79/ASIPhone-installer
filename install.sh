@@ -337,7 +337,7 @@ start_asiphone() {
 }
 
 configure_firewall() {
-    if ! command -v ufw >/dev/null 2>&1 || ! ufw status | grep -q '^Status: active'; then
+    if ! command -v ufw >/dev/null 2>&1 || ! LC_ALL=C ufw status | grep -q '^Status: active'; then
         return
     fi
     log "ASIPhone-Regeln werden in der aktiven Firewall eingerichtet"
@@ -345,6 +345,8 @@ configure_firewall() {
         ufw allow from "${subnet}" to any port 8090 proto tcp comment 'ASIPhone Verwaltung' >/dev/null
     done
     ufw allow 51820/udp comment 'ASIPhone WireGuard' >/dev/null
+    ufw allow in on wg-asiphone to any port 53 proto udp comment 'ASIPhone DNS' >/dev/null
+    ufw allow in on wg-asiphone to any port 53 proto tcp comment 'ASIPhone DNS' >/dev/null
     ufw allow in on wg-asiphone to any port 443 proto tcp comment 'ASIPhone App' >/dev/null
     ufw allow in on wg-asiphone to any port 5061 proto tcp comment 'ASIPhone SIP' >/dev/null
     ufw allow in on wg-asiphone to any port 20000:20100 proto udp comment 'ASIPhone Audio' >/dev/null
